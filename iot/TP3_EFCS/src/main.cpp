@@ -2,32 +2,34 @@
 #include "config.h"
 #include "composants.h"
 
-unsigned long derniereMesure = 0;
-const unsigned long intervalleMesure = 2000;
+bool ancienMouvement = false;
 
 void setup()
 {
     Serial.begin(9600);
+
     initialiserComposants();
+
+    Serial.println("Test du detecteur PIR");
 }
 
 void loop()
 {
-    if (millis() - derniereMesure >= intervalleMesure)
+    bool mouvement = mouvementDetecte();
+
+    if (mouvement != ancienMouvement)
     {
-        derniereMesure = millis();
-
-        float temperature = lireTemperature();
-
-        if (isnan(temperature))
+        if (mouvement)
         {
-            Serial.println("Erreur de lecture DHT22");
+            Serial.println("Mouvement detecte !");
+            digitalWrite(DEL_JAUNE, HIGH);
         }
         else
         {
-            Serial.print("Temperature : ");
-            Serial.print(temperature);
-            Serial.println(" C");
+            Serial.println("Aucun mouvement");
+            digitalWrite(DEL_JAUNE, LOW);
         }
+
+        ancienMouvement = mouvement;
     }
 }

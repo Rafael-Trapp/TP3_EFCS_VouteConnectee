@@ -28,4 +28,7 @@ String lireBadge();
 
 // Capteur de temperature
 float lireTemperature();
+
+// Detecteur de mouvement
+bool mouvementDetecte();
 #endif

@@ -42,12 +42,12 @@ void initialiserComposants()
 
     // DELs
     pinMode(DEL_VERTE, OUTPUT);
-    pinMode(DEL_ROUGE, OUTPUT);
-    pinMode(DEL_BLEUE, OUTPUT);
+    // pinMode(DEL_BLANCHE, OUTPUT);
+    // pinMode(DEL_JAUNE, OUTPUT);
 
     digitalWrite(DEL_VERTE, HIGH);
-    digitalWrite(DEL_ROUGE, LOW);
-    digitalWrite(DEL_BLEUE, LOW);
+    digitalWrite(DEL_BLANCHE, LOW);
+    digitalWrite(DEL_JAUNE, LOW);
 
     // Servomoteur
     servo.attach(PIN_SERVO);
@@ -90,37 +90,40 @@ void initialiserComposants()
 
     // Capteur de temperature
     dht.begin();
+
+    // Detecteur de mouvement
+    pinMode(PIN_PIR, INPUT);
 }
 
 // ========================================
 // GESTION DES DELs
 // ========================================
 
-void afficherEtatCoffre(bool ouvert)
-{
-    if (ouvert)
-    {
-        digitalWrite(DEL_VERTE, HIGH);
-        digitalWrite(DEL_ROUGE, LOW);
-    }
-    else
-    {
-        digitalWrite(DEL_VERTE, LOW);
-        digitalWrite(DEL_ROUGE, HIGH);
-    }
-}
+// void afficherEtatCoffre(bool ouvert)
+// {
+//     if (ouvert)
+//     {
+//         digitalWrite(DEL_VERTE, HIGH);
+//         digitalWrite(DEL_BLANCHE, LOW);
+//     }
+//     else
+//     {
+//         digitalWrite(DEL_VERTE, LOW);
+//         digitalWrite(DEL_BLANCHE, HIGH);
+//     }
+// }
 
-void afficherJumelage(bool jumele)
-{
-    if (jumele)
-    {
-        digitalWrite(DEL_BLEUE, HIGH);
-    }
-    else
-    {
-        digitalWrite(DEL_BLEUE, LOW);
-    }
-}
+// void afficherJumelage(bool jumele)
+// {
+//     if (jumele)
+//     {
+//         digitalWrite(DEL_JAUNE, HIGH);
+//     }
+//     else
+//     {
+//         digitalWrite(DEL_JAUNE, LOW);
+//     }
+// }
 
 // ========================================
 // GESTION DU SERVOMOTEUR
@@ -233,4 +236,12 @@ String lireBadge()
 float lireTemperature()
 {
     return dht.readTemperature();
+}
+
+// ========================================
+// GESTION DU DETECTEUR DE MOUVEMENT
+// ========================================
+bool mouvementDetecte()
+{
+    return digitalRead(PIN_PIR) == HIGH;
 }
