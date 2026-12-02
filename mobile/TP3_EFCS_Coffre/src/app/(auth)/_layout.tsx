@@ -7,9 +7,9 @@ import { Tabs } from "expo-router";
 export default function TabsLayout() {
     return (
         <Tabs>
-            <Tabs.Screen name="passport" options={{ title: "badges", tabBarIcon: () => <FontAwesome name="id-badge" size={24} color="black"/>}}></Tabs.Screen>
-            <Tabs.Screen name="projects" options={{ title: "coffres", tabBarIcon: () => <FontAwesome6 name="vault" size={24} color="black"/> }}></Tabs.Screen>
-            <Tabs.Screen name="finishedTravels" options={{ title: "journal", tabBarIcon: () => <SimpleLineIcons name="notebook" size={24} color="black"/>}}></Tabs.Screen>
+            <Tabs.Screen name="badges" options={{ title: "badges", tabBarIcon: () => <FontAwesome name="id-badge" size={24} color="black"/>}}></Tabs.Screen>
+            <Tabs.Screen name="coffres" options={{ title: "coffres", tabBarIcon: () => <FontAwesome6 name="vault" size={24} color="black"/> }}></Tabs.Screen>
+            <Tabs.Screen name="journal" options={{ title: "journal", tabBarIcon: () => <SimpleLineIcons name="notebook" size={24} color="black"/>}}></Tabs.Screen>
         </Tabs>
     );
 }

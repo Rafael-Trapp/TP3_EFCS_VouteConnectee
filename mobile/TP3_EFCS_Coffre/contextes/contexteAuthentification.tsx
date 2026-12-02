@@ -1,9 +1,9 @@
-import { createContext, useEffect, useState } from "react";
-import { AuthContexteType } from "../types/authentification";
-import { User } from "../types/user";
-import { auth, db } from "../firebaseConfig";
 import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithEmailAndPassword, signOut, } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
+import { createContext, useEffect, useState } from "react";
+import { auth, db } from "../firebaseConfig";
+import { AuthContexteType } from "../types/authentification";
+import { User } from "../types/user";
 
 
 export const AuthContexte = createContext<AuthContexteType | null>(null);
