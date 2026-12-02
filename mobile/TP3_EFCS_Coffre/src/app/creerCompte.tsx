@@ -2,12 +2,14 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import ChoisirAvatar from "../../composants/ChoisirAvatar";
 import CustomBouton from "../../composants/CustomBoutom";
 import { useAuth } from "../../hooks/useAuth";
+import { useAvatar } from "../../hooks/useAvatar";
 
 export default function CreerCompte() {
-
     const {creerCompte} = useAuth();
+    const {avatar, sauvegarderAvatar} = useAvatar();
     const [messageErreur, setMessageErreur] = useState<string>("");
     const [prenom, setPrenom] = useState<string>("");
     const [nom, setNom] = useState<string>("");
@@ -22,8 +24,9 @@ export default function CreerCompte() {
         }
 
         try {
-            await creerCompte(courriel, motPasse, prenom, nom);
-            router.push("/badges");
+            const uid = await creerCompte(courriel, motPasse, prenom, nom);
+            if (avatar) await sauvegarderAvatar(uid);
+            router.replace("/badges");
         } catch (error: any) {
             //Codes d'erreurs donnés par I.A
             if (error.code === "auth/email-already-in-use") { 
@@ -40,43 +43,43 @@ export default function CreerCompte() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text>Écran de la création de compte</Text>
-      <View>
-        <TextInput
-          style={styles.input}
-          value={prenom}
-          onChangeText={setPrenom}
-          placeholder="Prenom"
-          placeholderTextColor="gray"
-        />
-       <TextInput
-          style={styles.input}
-          value={nom}
-          onChangeText={setNom}
-          placeholder="Nom"
-          placeholderTextColor="gray"
-        />
-        <TextInput
-          style={styles.input}
-          value={courriel}
-          onChangeText={setCourriel}
-          placeholder="Courriel"
-          placeholderTextColor="gray"
-        />
-        <TextInput
-          style={styles.input}
-          value={motPasse}
-          onChangeText={setMotPasse}
-          placeholder="Mot de passe"
-          placeholderTextColor="gray"
-          secureTextEntry={true}
-        />
-        <CustomBouton
-         titre="Créer un compte"
-         onPressAction={surCreationCompte}
-        />
+        <ChoisirAvatar/>
+        <View>
+            <TextInput
+                style={styles.input}
+                value={prenom}
+                onChangeText={setPrenom}
+                placeholder="Prenom"
+                placeholderTextColor="gray"
+            />
+            <TextInput
+                style={styles.input}
+                value={nom}
+                onChangeText={setNom}
+                placeholder="Nom"
+                placeholderTextColor="gray"
+            />
+            <TextInput
+                style={styles.input}
+                value={courriel}
+                onChangeText={setCourriel}
+                placeholder="Courriel"
+                placeholderTextColor="gray"
+            />
+            <TextInput
+                style={styles.input}
+                value={motPasse}
+                onChangeText={setMotPasse}
+                placeholder="Mot de passe"
+                placeholderTextColor="gray"
+                secureTextEntry={true}
+            />
+            <CustomBouton
+                titre="Créer un compte"
+                onPressAction={surCreationCompte}
+            />
+        </View>
         <Text style={styles.erreur}>{messageErreur}</Text>
-      </View>
     </SafeAreaView>
   );
 }

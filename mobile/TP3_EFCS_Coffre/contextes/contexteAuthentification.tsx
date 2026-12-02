@@ -27,6 +27,7 @@ export const AuthContexteProvider = ({
             console.error("Une erreur est survenue lors de la création d'un user dans Firestore", error);
             throw error;
         }
+        return userCredential.user.uid;
     }
 
     const seConnecter = async (courriel: string, motPasse: string) => {

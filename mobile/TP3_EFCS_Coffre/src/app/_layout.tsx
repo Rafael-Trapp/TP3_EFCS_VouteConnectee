@@ -1,7 +1,9 @@
+import { ActionSheetProvider } from "@expo/react-native-action-sheet";
 import { router, Stack, useSegments } from "expo-router";
 import { useEffect } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { AuthContexteProvider } from "../../contextes/contexteAuthentification";
+import { AvatarContexteProvider } from "../../contextes/contexteAvatar";
 import { useAuth } from "../../hooks/useAuth";
 
 function MainLayout() {
@@ -31,7 +33,7 @@ function MainLayout() {
 
   return (
     <Stack screenOptions={{ headerBackButtonDisplayMode: "minimal"}}>
-      <Stack.Screen name="(auth)" options={{headerBackButtonDisplayMode: "minimal"}}></Stack.Screen>
+      <Stack.Screen name="(auth)" options={{headerShown: false}}></Stack.Screen>
       <Stack.Screen name="index" options={{title:"Connexion à votre compte"}}></Stack.Screen>
       <Stack.Screen name="creerCompte" options={{title:"Créer votre compte"}}></Stack.Screen>
     </Stack>
@@ -40,8 +42,12 @@ function MainLayout() {
 
 export default function RootLayout() {
   return (
-    <AuthContexteProvider>
-      <MainLayout/>
-    </AuthContexteProvider>
+    <ActionSheetProvider>
+      <AuthContexteProvider>
+        <AvatarContexteProvider>
+          <MainLayout/>
+        </AvatarContexteProvider>
+      </AuthContexteProvider>
+    </ActionSheetProvider>
   );
 }
