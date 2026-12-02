@@ -8,7 +8,7 @@
 #include <DHT.h>
 #include "config.h"
 #include "composants.h"
-
+#include <DHT.h>
 // ========================================
 // DECLARATION DES COMPOSANTS
 // ========================================
@@ -28,6 +28,8 @@ PN532_I2C pn532_i2c(Wire);
 PN532 nfc(pn532_i2c);
 
 bool nfcDisponible = false;
+
+DHT dht(PIN_DHT, DHT22);
 // ========================================
 // INITIALISATION DES COMPOSANTS
 // ========================================
@@ -85,6 +87,9 @@ void initialiserComposants()
         nfcDisponible = false;
         Serial.println("PN532 introuvable");
     }
+
+    // Capteur de temperature
+    dht.begin();
 }
 
 // ========================================
@@ -219,4 +224,13 @@ String lireBadge()
     }
 
     return "";
+}
+
+
+// ========================================
+// GESTION DU CAPTEUR DE TEMPERATURE
+// ========================================
+float lireTemperature()
+{
+    return dht.readTemperature();
 }

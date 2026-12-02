@@ -2,42 +2,32 @@
 #include "config.h"
 #include "composants.h"
 
+unsigned long derniereMesure = 0;
+const unsigned long intervalleMesure = 2000;
+
 void setup()
 {
     Serial.begin(9600);
-
     initialiserComposants();
-
-    afficherTirets();
 }
 
 void loop()
 {
-    // Test bouton A
-    if (digitalRead(BOUTON_A) == LOW)
+    if (millis() - derniereMesure >= intervalleMesure)
     {
-        afficherEtatCoffre(false);
-        afficherJumelage(true);
-        positionnerServo(false);
-        afficherNombre(2705);
-        afficherMatriceRouge();
-    }
+        derniereMesure = millis();
 
-    // Test bouton B
-    if (digitalRead(BOUTON_B) == LOW)
-    {
-        afficherEtatCoffre(true);
-        afficherJumelage(false);
-        positionnerServo(true);
-        viderAfficheur();
-        afficherMatriceVerte();
-    }
+        float temperature = lireTemperature();
 
-    // Test NFC
-    String badge = lireBadge();
-
-    if (badge != "")
-    {
-        Serial.println("Badge detecte : " + badge);
+        if (isnan(temperature))
+        {
+            Serial.println("Erreur de lecture DHT22");
+        }
+        else
+        {
+            Serial.print("Temperature : ");
+            Serial.print(temperature);
+            Serial.println(" C");
+        }
     }
 }

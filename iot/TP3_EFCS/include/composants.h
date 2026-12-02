@@ -26,4 +26,6 @@ void eteindreMatrice();
 // NFC
 String lireBadge();
 
+// Capteur de temperature
+float lireTemperature();
 #endif
