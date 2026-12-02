@@ -15,13 +15,13 @@
 // Servomoteur
 #define PIN_SERVO 25
 
-// NFC
+// Lecteur NFC
 #define NFC_SDA 21
 #define NFC_SCL 22
 
 // DELs
 #define DEL_VERTE 26
-#define DEL_BLANCHE 27
+#define DEL_ROUGE 27
 #define DEL_BLEUE 23
 
 // Capteurs
