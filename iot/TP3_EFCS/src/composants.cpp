@@ -36,6 +36,31 @@ DHT dht(PIN_DHT, DHT22);
 
 void initialiserComposants()
 {
+    // Lecteur NFC
+    Wire.begin(NFC_SDA, NFC_SCL);
+    Wire.setClock(100000);
+
+    delay(500);
+
+    nfc.begin();
+
+    delay(500);
+
+    uint32_t version = nfc.getFirmwareVersion();
+
+    if (version != 0)
+    {
+        nfc.SAMConfig();
+        nfcDisponible = true;
+
+        Serial.println("PN532 detecte !");
+    }
+    else
+    {
+        nfcDisponible = false;
+        Serial.println("PN532 introuvable");
+    }
+
     // Boutons
     pinMode(BOUTON_A, INPUT_PULLUP);
     pinMode(BOUTON_B, INPUT_PULLUP);
@@ -63,31 +88,6 @@ void initialiserComposants()
     matrice.clear();
     matrice.show();
 
-    // Lecteur NFC
-    Wire.begin(NFC_SDA, NFC_SCL);
-    Wire.setClock(100000);
-
-    delay(500);
-
-    nfc.begin();
-
-    delay(500);
-
-    uint32_t version = nfc.getFirmwareVersion();
-
-    if (version != 0)
-    {
-        nfc.SAMConfig();
-        nfcDisponible = true;
-
-        Serial.println("PN532 detecte !");
-    }
-    else
-    {
-        nfcDisponible = false;
-        Serial.println("PN532 introuvable");
-    }
-
     // Capteur de temperature
     dht.begin();
 
@@ -99,31 +99,31 @@ void initialiserComposants()
 // GESTION DES DELs
 // ========================================
 
-// void afficherEtatCoffre(bool ouvert)
-// {
-//     if (ouvert)
-//     {
-//         digitalWrite(DEL_VERTE, HIGH);
-//         digitalWrite(DEL_BLANCHE, LOW);
-//     }
-//     else
-//     {
-//         digitalWrite(DEL_VERTE, LOW);
-//         digitalWrite(DEL_BLANCHE, HIGH);
-//     }
-// }
+void afficherEtatCoffre(bool ouvert)
+{
+    if (ouvert)
+    {
+        digitalWrite(DEL_VERTE, HIGH);
+        digitalWrite(DEL_BLANCHE, LOW);
+    }
+    else
+    {
+        digitalWrite(DEL_VERTE, LOW);
+        digitalWrite(DEL_BLANCHE, HIGH);
+    }
+}
 
-// void afficherJumelage(bool jumele)
-// {
-//     if (jumele)
-//     {
-//         digitalWrite(DEL_JAUNE, HIGH);
-//     }
-//     else
-//     {
-//         digitalWrite(DEL_JAUNE, LOW);
-//     }
-// }
+void afficherJumelage(bool jumele)
+{
+    if (jumele)
+    {
+        digitalWrite(DEL_JAUNE, HIGH);
+    }
+    else
+    {
+        digitalWrite(DEL_JAUNE, LOW);
+    }
+}
 
 // ========================================
 // GESTION DU SERVOMOTEUR
