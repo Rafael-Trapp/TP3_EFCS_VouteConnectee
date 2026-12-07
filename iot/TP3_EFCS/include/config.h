@@ -21,11 +21,14 @@
 
 // DELs
 #define DEL_VERTE 26
-#define DEL_ROUGE 27
-#define DEL_BLEUE 23
+#define DEL_BLANCHE 27
+#define DEL_JAUNE 23
 
 // Capteurs
 #define PIN_DHT 4
+#define PIN_PIR 34
+
+// Detecteur de mouvement
 #define PIN_PIR 34
 
 #endif
