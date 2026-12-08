@@ -2,6 +2,7 @@
 #include "secrets.h"
 #include "addons/TokenHelper.h"
 #include <WiFi.h>
+#include <math.h>
 
 // Constructeur
 DbManager::DbManager()
@@ -275,4 +276,99 @@ BadgeResultat DbManager::readBadge(String uid)
     }
 
     return BADGE_REFUSE;
+}
+
+// Code genere avec l'assistance de ChatGPT.
+// Question explicative :
+// "Comment creer un document Firestore avec un identifiant
+// automatique et un champ de type timestamp ?"
+bool DbManager::writeEvent(String type, String badge)
+{
+    if (!isReady())
+    {
+        return false;
+    }
+
+    String timestamp = getTimestamp();
+
+    if (timestamp == "")
+    {
+        return false;
+    }
+
+    FirebaseJson json;
+
+    json.set("fields/type/stringValue", type);
+    json.set("fields/coffre/stringValue", ID_COFFRE);
+    json.set("fields/horodatage/timestampValue", timestamp);
+
+    // Evenements necessitant un badge
+    if (type == "OUVERTURE" ||
+        type == "BADGE_INCONNU" ||
+        type == "BADGE_REFUSE" ||
+        type == "CODE_ERRONE")
+    {
+        if (badge == "")
+        {
+            return false;
+        }
+
+        json.set("fields/badge/stringValue", badge);
+    }
+
+    if (Firebase.Firestore.createDocument(
+        &fbdo,
+        FIREBASE_PROJECT_ID,
+        "",
+        "evenements",
+        "",
+        json.raw(),
+        ""))
+    {
+        Serial.println("Evenement enregistre");
+        return true;
+    }
+
+    Serial.println(fbdo.errorReason());
+
+    return false;
+}
+
+// Enregistrement d'une mesure de temperature
+bool DbManager::writeMeasure(float temperature)
+{
+    if (!isReady())
+    {
+        return false;
+    }
+
+    String timestamp = getTimestamp();
+
+    if (timestamp == "" || isnan(temperature))
+    {
+        return false;
+    }
+
+    FirebaseJson json;
+
+    json.set("fields/coffre/stringValue", ID_COFFRE);
+    json.set("fields/temperature/doubleValue", temperature);
+    json.set("fields/horodatage/timestampValue", timestamp);
+
+    if (Firebase.Firestore.createDocument(
+        &fbdo,
+        FIREBASE_PROJECT_ID,
+        "",
+        "mesures",
+        "",
+        json.raw(),
+        ""))
+    {
+        Serial.println("Mesure enregistree");
+        return true;
+    }
+
+    Serial.println(fbdo.errorReason());
+
+    return false;
 }

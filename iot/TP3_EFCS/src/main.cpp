@@ -8,11 +8,9 @@ WifiManager wifiManager;
 DbManager dbManager;
 
 bool firebaseInitialise = false;
+bool testsEffectues = false;
 
 unsigned long derniereTentative = 0;
-unsigned long dernierTest = 0;
-
-String uidTest = "DA9E2607";
 
 void setup()
 {
@@ -43,29 +41,18 @@ void loop()
         return;
     }
 
-    if (millis() - dernierTest >= 5000)
+    if (!testsEffectues && dbManager.getTimestamp() != "")
     {
-        dernierTest = millis();
+        testsEffectues = true;
 
-        BadgeResultat resultat = dbManager.readBadge(uidTest);
+        dbManager.writeEvent("FERMETURE");
+        dbManager.writeEvent("OUVERTURE", "DA9E2607");
+        dbManager.writeEvent("BADGE_INCONNU", "12345678");
+        dbManager.writeEvent("BADGE_REFUSE", "DA9E2607");
+        dbManager.writeEvent("CODE_ERRONE", "DA9E2607");
+        dbManager.writeEvent("TEMP_ALERTE");
+        dbManager.writeEvent("MOUVEMENT");
 
-        switch (resultat)
-        {
-            case BADGE_INCONNU:
-                Serial.println("Badge inconnu");
-                break;
-
-            case BADGE_REFUSE:
-                Serial.println("Badge refuse");
-                break;
-
-            case BADGE_AUTORISE:
-                Serial.println("Badge autorise");
-                break;
-
-            case ERREUR_LECTURE:
-                Serial.println("Erreur de lecture");
-                break;
-        }
+        dbManager.writeMeasure(22.9);
     }
 }

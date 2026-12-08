@@ -31,6 +31,8 @@ public:
 
     bool readConfig(CoffreConfig &coffre);
     BadgeResultat readBadge(String uid);
+    bool writeEvent(String type, String badge = "");
+    bool writeMeasure(float temperature);
 
 private:
     FirebaseAuth auth;
