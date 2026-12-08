@@ -198,3 +198,81 @@ bool DbManager::readConfig(CoffreConfig &coffre)
 
     return true;
 }
+
+// Lecture et validation du badge
+BadgeResultat DbManager::readBadge(String uid)
+{
+    if (!isReady())
+    {
+        return ERREUR_LECTURE;
+    }
+
+    String chemin = "badges/";
+    chemin += uid;
+
+    if (!Firebase.Firestore.getDocument(
+        &fbdo,
+        FIREBASE_PROJECT_ID,
+        "",
+        chemin.c_str(),
+        ""))
+    {
+        if (fbdo.httpCode() == 404)
+        {
+            return BADGE_INCONNU;
+        }
+
+        Serial.println(fbdo.errorReason());
+
+        return ERREUR_LECTURE;
+    }
+
+    FirebaseJson json;
+    FirebaseJsonData data;
+
+    json.setJsonData(fbdo.payload());
+
+    // Verification du statut actif
+    json.get(data, "fields/actif/booleanValue");
+
+    if (!data.success)
+    {
+        return ERREUR_LECTURE;
+    }
+
+    if (!data.boolValue)
+    {
+        return BADGE_REFUSE;
+    }
+
+    // Recuperation des coffres autorises
+    json.get(data, "fields/coffres/arrayValue/values");
+
+    if (!data.success)
+    {
+        return BADGE_REFUSE;
+    }
+
+    // Question explicative :
+    // "Comment parcourir un tableau retourne par Firestore
+    // pour verifier si un identifiant est present ?"
+
+    FirebaseJsonArray coffresAutorises;
+    data.getArray(coffresAutorises);
+
+    for (size_t i = 0; i < coffresAutorises.size(); i++)
+    {
+        String cheminCoffre = "fields/coffres/arrayValue/values/[";
+        cheminCoffre += String(i);
+        cheminCoffre += "]/stringValue";
+
+        json.get(data, cheminCoffre);
+
+        if (data.success && data.stringValue == ID_COFFRE)
+        {
+            return BADGE_AUTORISE;
+        }
+    }
+
+    return BADGE_REFUSE;
+}

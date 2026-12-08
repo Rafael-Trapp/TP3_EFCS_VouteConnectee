@@ -12,6 +12,14 @@ struct CoffreConfig
     float tempMax;
 };
 
+enum BadgeResultat
+{
+    BADGE_INCONNU,
+    BADGE_REFUSE,
+    BADGE_AUTORISE,
+    ERREUR_LECTURE
+};
+
 class DbManager
 {
 public:
@@ -22,6 +30,7 @@ public:
     String getTimestamp();
 
     bool readConfig(CoffreConfig &coffre);
+    BadgeResultat readBadge(String uid);
 
 private:
     FirebaseAuth auth;

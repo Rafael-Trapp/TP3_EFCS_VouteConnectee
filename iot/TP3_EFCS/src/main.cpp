@@ -7,20 +7,16 @@ SET_LOOP_TASK_STACK_SIZE(16 * 1024);
 WifiManager wifiManager;
 DbManager dbManager;
 
-CoffreConfig coffre;
-
-bool wifiAffiche = false;
 bool firebaseInitialise = false;
-bool firebaseAffiche = false;
-bool coffreLu = false;
 
 unsigned long derniereTentative = 0;
-unsigned long derniereLecture = 0;
+unsigned long dernierTest = 0;
+
+String uidTest = "DA9E2607";
 
 void setup()
 {
     Serial.begin(9600);
-
     wifiManager.connectToWifi();
 }
 
@@ -30,25 +26,14 @@ void loop()
 
     if (!wifiManager.isConnected())
     {
-        wifiAffiche = false;
         return;
     }
 
-    if (!wifiAffiche)
-    {
-        Serial.println("WiFi connecte !");
-        Serial.println(WiFi.localIP());
-
-        wifiAffiche = true;
-    }
-
-    // Initialisation Firebase
     if (!firebaseInitialise)
     {
         if (millis() - derniereTentative >= 5000)
         {
             derniereTentative = millis();
-
             firebaseInitialise = dbManager.begin();
         }
     }
@@ -58,35 +43,29 @@ void loop()
         return;
     }
 
-    if (!firebaseAffiche)
+    if (millis() - dernierTest >= 5000)
     {
-        Serial.println("Firebase pret !");
-        firebaseAffiche = true;
-    }
+        dernierTest = millis();
 
-    // Lecture de la configuration
-    if (!coffreLu && millis() - derniereLecture >= 5000)
-    {
-        derniereLecture = millis();
+        BadgeResultat resultat = dbManager.readBadge(uidTest);
 
-        if (dbManager.readConfig(coffre))
+        switch (resultat)
         {
-            Serial.println("Coffre trouve !");
-            Serial.println("Nom : ");
-            Serial.println(coffre.nom);
-            Serial.print("Temperature min : ");
-            Serial.println(coffre.tempMin);
+            case BADGE_INCONNU:
+                Serial.println("Badge inconnu");
+                break;
 
-            Serial.print("Temperature max : ");
-            Serial.println(coffre.tempMax);
+            case BADGE_REFUSE:
+                Serial.println("Badge refuse");
+                break;
 
-            Serial.println("Code recupere avec succes");
+            case BADGE_AUTORISE:
+                Serial.println("Badge autorise");
+                break;
 
-            coffreLu = true;
-        }
-        else
-        {
-            Serial.println("Coffre non accessible");
+            case ERREUR_LECTURE:
+                Serial.println("Erreur de lecture");
+                break;
         }
     }
 }
