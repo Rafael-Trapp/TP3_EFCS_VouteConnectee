@@ -2,18 +2,20 @@
 #include "components/WifiManager.h"
 #include "components/DbManager.h"
 
-// Augmentation de la pile pour Firebase
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);
 
 WifiManager wifiManager;
 DbManager dbManager;
 
+CoffreConfig coffre;
+
 bool wifiAffiche = false;
 bool firebaseInitialise = false;
 bool firebaseAffiche = false;
-bool heureAffichee = false;
+bool coffreLu = false;
 
 unsigned long derniereTentative = 0;
+unsigned long derniereLecture = 0;
 
 void setup()
 {
@@ -32,7 +34,6 @@ void loop()
         return;
     }
 
-    // Verification WiFi
     if (!wifiAffiche)
     {
         Serial.println("WiFi connecte !");
@@ -52,25 +53,40 @@ void loop()
         }
     }
 
-    // Verification Firebase
-    if (dbManager.isReady() && !firebaseAffiche)
+    if (!dbManager.isReady())
+    {
+        return;
+    }
+
+    if (!firebaseAffiche)
     {
         Serial.println("Firebase pret !");
-
         firebaseAffiche = true;
     }
 
-    // Verification NTP
-    if (!heureAffichee)
+    // Lecture de la configuration
+    if (!coffreLu && millis() - derniereLecture >= 5000)
     {
-        String timestamp = dbManager.getTimestamp();
+        derniereLecture = millis();
 
-        if (timestamp != "")
+        if (dbManager.readConfig(coffre))
         {
-            Serial.print("Horodatage : ");
-            Serial.println(timestamp);
+            Serial.println("Coffre trouve !");
+            Serial.println("Nom : ");
+            Serial.println(coffre.nom);
+            Serial.print("Temperature min : ");
+            Serial.println(coffre.tempMin);
 
-            heureAffichee = true;
+            Serial.print("Temperature max : ");
+            Serial.println(coffre.tempMax);
+
+            Serial.println("Code recupere avec succes");
+
+            coffreLu = true;
+        }
+        else
+        {
+            Serial.println("Coffre non accessible");
         }
     }
 }

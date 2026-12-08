@@ -4,6 +4,14 @@
 #include <Firebase_ESP_Client.h>
 #include <time.h>
 
+struct CoffreConfig
+{
+    String nom;
+    String code;
+    float tempMin;
+    float tempMax;
+};
+
 class DbManager
 {
 public:
@@ -12,6 +20,8 @@ public:
     bool begin();
     bool isReady();
     String getTimestamp();
+
+    bool readConfig(CoffreConfig &coffre);
 
 private:
     FirebaseAuth auth;
