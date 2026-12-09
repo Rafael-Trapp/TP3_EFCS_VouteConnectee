@@ -26,7 +26,6 @@
 
 // Capteurs
 #define PIN_DHT 4
-#define PIN_PIR 34
 
 // Detecteur de mouvement
 #define PIN_PIR 34
