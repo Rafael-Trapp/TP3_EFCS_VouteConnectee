@@ -7,13 +7,17 @@
 #include "components/Servo.h"
 #include "components/Temperature.h"
 #include "components/ControleurBD.h"
+#include "components/Surveillance.h"
+#include "components/Pir.h"
+#include "components/Led.h"
+
 
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);
 
 void changerEtat(Etat nouvelEtat);
 
 Etat etatActuel = NON_ENREGISTRE;
-Etat etatPrecdent = NON_ENREGISTRE;
+Etat etatPrecedent = NON_ENREGISTRE;
 unsigned long tempsEntreEtat = 0;
 
 WifiManager wifiManager;
@@ -22,7 +26,17 @@ Afficheur afficheur;
 Bouton boutonA(BOUTON_A);
 Bouton boutonB(BOUTON_B);
 ServoMoteur servo;
+Coffre coffre;
 ControleTemperature controleurTemperature;
+Pir pir(PIN_PIR);
+Led delBlanche(DEL_BLANCHE);
+Surveillance surveillance(
+    controleurTemperature,
+    controleurBD,
+    coffre,
+    pir,
+    delBlanche
+);
 
 
 
@@ -38,17 +52,19 @@ void setup()
     afficheur.initialiser();
     servo.initialiser();
     controleurTemperature.initialiser();
-    controleurBD.initialiser();
 
     wifiManager.connectToWifi();
+    pir.begin();
+    delBlanche.begin();
 }
+
+bool testCoffreEffectue = false;
 
 void loop()
 {
     wifiManager.update();
 
-
-    if (!firebaseInitialise)
+    if (!firebaseInitialise && wifiManager.isConnected())
     {
         if (millis() - derniereTentative >= 5000)
         {
@@ -57,25 +73,9 @@ void loop()
         }
     }
 
-    if (!controleurBD.estPret())
-    {
-        return;
-    }
+    controleurBD.estPret();
 
-    if (!testsEffectues && controleurBD.obtenirHorodatage() != "")
-{
-    testsEffectues = true;
-
-    controleurBD.ecrireEvenement(FERMETURE);
-    controleurBD.ecrireEvenement(OUVERTURE, "DA9E2607");
-    controleurBD.ecrireEvenement(BADGE_INCONNU, "12345678");
-    controleurBD.ecrireEvenement(BADGE_REFUSE, "DA9E2607");
-    controleurBD.ecrireEvenement(CODE_ERRONE, "DA9E2607");
-    controleurBD.ecrireEvenement(TEMP_ALERTE);
-    controleurBD.ecrireEvenement(MOUVEMENT);
-
-    controleurBD.ecrireTemperature(22.9);
-}
+    surveillance.update(FERME);
 }
 
 /*void loop() {
@@ -98,7 +98,7 @@ void loop()
 }*/
 
 void changerEtat(Etat nouvelEtat) {
-  etatPrecdent = etatActuel;
+  etatPrecedent = etatActuel;
   etatActuel = nouvelEtat;
   tempsEntreEtat = millis();
   boutonA.reinitialiser();
