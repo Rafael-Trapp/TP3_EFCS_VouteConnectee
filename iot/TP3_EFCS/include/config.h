@@ -16,7 +16,7 @@
 
 // Servomoteur
 #define PIN_SERVO 25
-const int POSITION_OUVERT = 90;
+const int POSITION_OUVERT = 0;
 const int POSITION_FERME = 180;
 
 // Lecteur NFC
@@ -39,7 +39,28 @@ const int LONGUEUR_CODE = 4;
 
 const int DEBOUNCE_MS = 50;
 
-enum Etat {NON_ENREGISTRE, OUVERT, FERME, SAISIE_CODE};
-enum Evenement {OUVERTURE, FERMETURE, BADGE_INCONNU, BADGE_REFUSE, CODE_ERRONE, TEMP_ALERTE, MOUVEMENT};
+enum Etat {
+           NON_ENREGISTRE, 
+           OUVERT, 
+           FERME, 
+           SAISIE_CODE
+        };
+
+enum Evenement {
+            OUVERTURE, 
+            FERMETURE, 
+            BADGE_INCONNU,
+            BADGE_REFUSE, 
+            CODE_ERRONE, 
+            TEMP_ALERTE, 
+            MOUVEMENT
+        };
+
+enum ResultatBadge {
+            INCONNU,
+            REFUSE,
+            AUTORISE,
+            ERREUR_LECTURE
+        };
 
 #endif
