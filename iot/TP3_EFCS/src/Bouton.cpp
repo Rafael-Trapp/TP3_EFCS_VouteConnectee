@@ -1,7 +1,7 @@
-#include "./components/Bouton.h"
-#include "settings.h"
+#include "components/Bouton.h"
+#include "config.h"
  
-/*Bouton::Bouton(int pinBouton)
+Bouton::Bouton(int pinBouton)
     : pin(pinBouton), delaiDebounceMs(DEBOUNCE_MS) {}
  
 void Bouton::initialiser() {
@@ -14,13 +14,11 @@ void Bouton::update() {
     bool etatActuel = (digitalRead(broche) == LOW);
     unsigned long maintenant = millis();
  
-    // Changement brut détecté : rebond possible, on repart le délai
     if (etatActuel != dernierEtat) {
         dernierEtat = etatActuel;
         dernierChangementMs = maintenant;
     }
  
-    // L'état est stable depuis assez longtemps et différent de l'état validé
     if ((maintenant - dernierChangementMs) >= delaiDebounceMs && etatActuel != etatDebounce) {
         etatDebounce = etatActuel;
         if (etatDebounce) {
@@ -38,4 +36,3 @@ bool Bouton::aEteAppuye() {
     evenementAppui = false;
     return evenement;
 }
-    */
