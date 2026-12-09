@@ -5,14 +5,6 @@
 #include <time.h>
 #include "config.h"
 
-struct ConfigurationCoffre
-{
-    String nom;
-    String code;
-    float tempMin;
-    float tempMax;
-};
-
 class ControleurBD
 {
 public:

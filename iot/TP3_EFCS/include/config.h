@@ -63,4 +63,12 @@ enum ResultatBadge {
             ERREUR_LECTURE
         };
 
+        
+struct ConfigurationCoffre{
+    String nom;
+    String code;
+    float tempMin;
+    float tempMax;
+};
+
 #endif
