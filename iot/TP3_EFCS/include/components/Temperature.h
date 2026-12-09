@@ -1,9 +1,9 @@
 #pragma once
 #include "DHT.h"
  
-class controleTemperature {
+class ControleTemperature {
 public:
-    controleTemperature();
+    ControleTemperature();
     void initialiser();
     void mesurerTemperature();
     float getTemperature() const;
