@@ -1,15 +1,28 @@
-#pragma once
-#include "DHT.h"
- 
-class controleTemperature {
-public:
-    controleTemperature();
-    void initialiser();
-    void mesurerTemperature();
-    float getTemperature() const;
-    unsigned long getDerniereMesure() const;
-private:
-    DHT dht;
-    float derniereTemp = 0;
-    unsigned long derniereMesure = 0;
-}; 
+#include "components/Temperature.h"
+#include "config.h"
+
+ControleTemperature::ControleTemperature() 
+    : dht(PIN_DHT, TYPE_DHT) {}
+
+void ControleTemperature::initialiser() {
+    dht.begin();
+}
+
+void ControleTemperature::mesurerTemperature() {
+    float tempC = dht.readTemperature();
+
+    if (isnan(tempC)) {
+        // à gerer plus tard
+        return;
+    }
+    derniereMesure = millis();
+    derniereTemp = tempC;
+}
+
+float ControleTemperature::getTemperature() const {
+    return derniereTemp;
+}
+
+unsigned long ControleTemperature::getDerniereMesure() const {
+    return derniereMesure;
+}
