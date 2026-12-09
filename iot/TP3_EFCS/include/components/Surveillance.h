@@ -39,4 +39,12 @@ private:
     unsigned long dernierClignotement = 0;
 
     void surveillerMouvement(Etat etatActuel);
+
+    bool alerteTemperature = false;
+    bool delTemperatureAllumee = false;
+
+    unsigned long dernierClignotementTemperature = 0;
+
+    void surveillerAlerteTemperature(float temp);
+    void clignoterAlerteTemperature(Etat etatActuel);
 };

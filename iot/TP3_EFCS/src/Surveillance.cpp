@@ -19,7 +19,7 @@ void Surveillance::update(Etat etatActuel)
 {
     surveillerMouvement(etatActuel);
 
-    if (millis() - derniereVerification >= 60000)
+    if (millis() - derniereVerification >= 10000)
     {
         derniereVerification = millis();
 
@@ -27,6 +27,8 @@ void Surveillance::update(Etat etatActuel)
 
         surveillerTemperature();
     }
+
+    clignoterAlerteTemperature(etatActuel);
 }
 
 void Surveillance::surveillerTemperature()
@@ -50,6 +52,11 @@ void Surveillance::surveillerTemperature()
     if (coffre.coffreObtenu() && controleurBD.estPret())
     {
         controleurBD.ecrireTemperature(temp);
+    }
+
+    if (coffre.coffreObtenu())
+    {
+        surveillerAlerteTemperature(temp);
     }
 }
 
@@ -116,6 +123,72 @@ void Surveillance::surveillerMouvement(Etat etatActuel)
 
                 Serial.println("Fin alerte mouvement");
             }
+        }
+    }
+}
+
+void Surveillance::surveillerAlerteTemperature(float temp)
+{
+    if (temp < coffre.getTempMin() ||
+        temp > coffre.getTempMax())
+    {
+        if (!alerteTemperature)
+        {
+            alerteTemperature = true;
+
+            Serial.println("Alerte temperature !");
+
+            if (!controleurBD.ecrireEvenement(TEMP_ALERTE))
+            {
+                Serial.println("Erreur enregistrement TEMP_ALERTE");
+            }
+        }
+    }
+    else
+    {
+        if (alerteTemperature)
+        {
+            alerteTemperature = false;
+
+            Serial.println("Temperature redevenue normale");
+        }
+    }
+}
+
+void Surveillance::clignoterAlerteTemperature(Etat etatActuel)
+{
+    if (clignotementMouvement)
+    {
+        return;
+    }
+
+    if (alerteTemperature)
+    {
+        if (millis() - dernierClignotementTemperature >= 250)
+        {
+            dernierClignotementTemperature = millis();
+
+            delTemperatureAllumee = !delTemperatureAllumee;
+
+            if (delTemperatureAllumee)
+            {
+                delBlanche.allumer();
+            }
+            else
+            {
+                delBlanche.eteindre();
+            }
+        }
+    }
+    else
+    {
+        if (etatActuel == FERME)
+        {
+            delBlanche.allumer();
+        }
+        else
+        {
+            delBlanche.eteindre();
         }
     }
 }
