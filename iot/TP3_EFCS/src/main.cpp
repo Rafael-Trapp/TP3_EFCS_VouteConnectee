@@ -1,7 +1,7 @@
 #include <Arduino.h>
 #include "config.h"
 #include "components/WifiManager.h"
-#include "components/DbManager.h"
+#include "components/ControleurBD.h"
 #include "components/Afficheur.h"
 #include "components/Bouton.h"
 #include "components/Servo.h"
@@ -14,15 +14,15 @@ void changerEtat(Etat nouvelEtat);
 
 Etat etatActuel = NON_ENREGISTRE;
 Etat etatPrecdent = NON_ENREGISTRE;
+unsigned long tempsEntreEtat = 0;
 
 WifiManager wifiManager;
-DbManager dbManager;
+ControleurBD controleurBD;
 Afficheur afficheur;
 Bouton boutonA(BOUTON_A);
 Bouton boutonB(BOUTON_B);
 ServoMoteur servo;
 ControleTemperature controleurTemperature;
-ControleurBD controleurBD;
 
 
 
@@ -53,29 +53,29 @@ void loop()
         if (millis() - derniereTentative >= 5000)
         {
             derniereTentative = millis();
-            firebaseInitialise = dbManager.begin();
+            firebaseInitialise = controleurBD.initialiser();
         }
     }
 
-    if (!dbManager.isReady())
+    if (!controleurBD.estPret())
     {
         return;
     }
 
-    if (!testsEffectues && dbManager.getTimestamp() != "")
-    {
-        testsEffectues = true;
+    if (!testsEffectues && controleurBD.obtenirHorodatage() != "")
+{
+    testsEffectues = true;
 
-        dbManager.writeEvent("FERMETURE");
-        dbManager.writeEvent("OUVERTURE", "DA9E2607");
-        dbManager.writeEvent("BADGE_INCONNU", "12345678");
-        dbManager.writeEvent("BADGE_REFUSE", "DA9E2607");
-        dbManager.writeEvent("CODE_ERRONE", "DA9E2607");
-        dbManager.writeEvent("TEMP_ALERTE");
-        dbManager.writeEvent("MOUVEMENT");
+    controleurBD.ecrireEvenement(FERMETURE);
+    controleurBD.ecrireEvenement(OUVERTURE, "DA9E2607");
+    controleurBD.ecrireEvenement(BADGE_INCONNU, "12345678");
+    controleurBD.ecrireEvenement(BADGE_REFUSE, "DA9E2607");
+    controleurBD.ecrireEvenement(CODE_ERRONE, "DA9E2607");
+    controleurBD.ecrireEvenement(TEMP_ALERTE);
+    controleurBD.ecrireEvenement(MOUVEMENT);
 
-        dbManager.writeMeasure(22.9);
-    }
+    controleurBD.ecrireTemperature(22.9);
+}
 }
 
 /*void loop() {
@@ -108,6 +108,7 @@ void changerEtat(Etat nouvelEtat) {
   switch (etatActuel)
   {
   case NON_ENREGISTRE:
+
     break;
   case OUVERT:
     break;

@@ -11,7 +11,7 @@ void Bouton::initialiser() {
 //aidé par l'ia pour gérer l'état du boutton lors des changement d'état de la machine à état
 //prompt: I have some problems with the buttons when switching states where they cause some bugs like eraly presses
 void Bouton::update() {
-    bool etatActuel = (digitalRead(broche) == LOW);
+    bool etatActuel = (digitalRead(pin) == LOW);
     unsigned long maintenant = millis();
  
     if (etatActuel != dernierEtat) {
