@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { AuthContexteProvider } from "../../contextes/contexteAuthentification";
 import { AvatarContexteProvider } from "../../contextes/contexteAvatar";
+import { BadgeContexteProvider } from "../../contextes/contexteBadge";
 import { useAuth } from "../../hooks/useAuth";
 
 function MainLayout() {
@@ -45,7 +46,9 @@ export default function RootLayout() {
     <ActionSheetProvider>
       <AuthContexteProvider>
         <AvatarContexteProvider>
-          <MainLayout/>
+          <BadgeContexteProvider>
+            <MainLayout/>
+          </BadgeContexteProvider>
         </AvatarContexteProvider>
       </AuthContexteProvider>
     </ActionSheetProvider>
