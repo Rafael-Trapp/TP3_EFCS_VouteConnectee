@@ -35,6 +35,8 @@ export default function ModalModifierBadge({
 
   const nomValide = nom.trim().length > 0;
 
+  const coffresValide = coffres.length > 0;
+
   const aChange =
     nom.trim() !== badge.nom ||
     actif !== badge.actif ||
@@ -53,7 +55,6 @@ export default function ModalModifierBadge({
           <FlatList
             data={coffresDisponibles}
             keyExtractor={(coffre) => coffre.uid}
-            //extraData={coffres}
             numColumns={3}
             style={styles.liste}
             renderItem={({item}) =>
@@ -83,7 +84,7 @@ export default function ModalModifierBadge({
             <CustomBouton
                 titre="Confirmer"
                 onPressAction={() => surConfirmation(nom.trim(), coffres, actif)}
-                desactive={!nomValide || !aChange}
+                desactive={!nomValide || !aChange || !coffresValide}
             />
           </View>
         </View>

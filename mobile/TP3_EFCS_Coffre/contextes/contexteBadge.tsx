@@ -16,25 +16,39 @@ export const BadgeContexteProvider = ({
     const [badgesInconnus, setBadgesInconnus] = useState<Badge[]>([]);
 
     const chargerBadges = async () => {
+        let badgesConnusTrouves: Badge[] = []
+
         try {
             const q = query(collection(db, "badges"));
             const querySnapshot = await getDocs(q);
-            const badgesTrouve: Badge[] = querySnapshot.docs.map((docSnap) => ({
+            badgesConnusTrouves = querySnapshot.docs.map((docSnap) => ({
                 uid: docSnap.id,
                 ...docSnap.data()
             })) as Badge[];
-            setBadgesConnus(badgesTrouve);
+            setBadgesConnus(badgesConnusTrouves);
         } catch (error) {
             return {succes: false, message: 'Erreur lors du chargement des badges identifié' };
         }
 
+        //aidé par IA pour empêcher le badge de reapparaitre dans les badges non identifié au prochain chargement
+        //prompt: J'ai un bug où certains badges re apparaissent dans la mauvaise section (section des bages non identifié)
+        //lorsque je reload l'app
         try {
             const q = query(collection(db, "evenements"), where("type", "==", "BADGE_INCONNU"));
             const querySnapshot = await getDocs(q);
-            const badgesTrouve: Badge[] = querySnapshot.docs.map((docSnap) => ({
-                
-            })) as Badge[];
-            setBadgesInconnus(badgesTrouve);
+            const uidsConnus = new Set(badgesConnusTrouves.map((b) => b.uid));
+            const uidsVus = new Set<string>();
+            const badgesInconnusTrouves: Badge[] = [];
+
+            querySnapshot.docs.forEach((docSnap) => {
+                const uid = docSnap.data().badge as string | undefined;
+                // ignore les événements sans badge, les badges déjà assignés et les doublons
+                if (!uid || uidsConnus.has(uid) || uidsVus.has(uid)) return;
+                uidsVus.add(uid);
+                badgesInconnusTrouves.push({ uid, nom: "", coffres: [], actif: false });
+            });
+
+            setBadgesInconnus(badgesInconnusTrouves);
         } catch (error) {
             return {succes: false, message: 'Erreur lors du chargement des badges non identifié' };
         }
@@ -46,6 +60,7 @@ export const BadgeContexteProvider = ({
         const badge = badgesInconnus.find((b) => b.uid === badgeUid);
         if (!badge) return {succes: false, message: 'Badge non présent dans le système'};
 
+        if (coffres.length === 0) return {succes: false, message: 'Veuillez assigner le badge à 1 coffre minimalement...'}
         const badgeAssigne : Badge = { uid: badgeUid, nom: nom, coffres: coffres, actif: actif }
         try {
             await setDoc(doc(db, "badges", badgeUid), {

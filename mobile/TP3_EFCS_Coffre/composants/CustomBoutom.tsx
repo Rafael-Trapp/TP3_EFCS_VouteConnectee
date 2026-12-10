@@ -11,12 +11,12 @@ export default function CustomBouton({onPressAction, titre, style, desactive} : 
   return (
     <TouchableOpacity
         onPress={onPressAction}
+        disabled={desactive}
         style={[
           styles.bouton, 
           style ? style : {backgroundColor: "#3db7f0"},
           desactive && styles.desactive
         ]}
-        
     >
       <Text> { titre } </Text>
     </TouchableOpacity>
