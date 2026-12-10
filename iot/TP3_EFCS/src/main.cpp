@@ -6,19 +6,16 @@
 #include "components/Bouton.h"
 #include "components/Servo.h"
 #include "components/Temperature.h"
-#include "components/ControleurBD.h"
 #include "components/Surveillance.h"
 #include "components/Pir.h"
 #include "components/Led.h"
-
+#include "components/Coffre.h"
+#include "components/Matrix.h"
+#include "components/Nfc.h"
 
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);
 
-void changerEtat(Etat nouvelEtat);
-
 Etat etatActuel = NON_ENREGISTRE;
-Etat etatPrecedent = NON_ENREGISTRE;
-unsigned long tempsEntreEtat = 0;
 
 WifiManager wifiManager;
 ControleurBD controleurBD;
@@ -30,6 +27,11 @@ Coffre coffre;
 ControleTemperature controleurTemperature;
 Pir pir(PIN_PIR);
 Led delBlanche(DEL_BLANCHE);
+Led delVerte(DEL_VERTE);
+Led delJaune(DEL_JAUNE);
+Matrix matrice(PIN_MATRICE);
+Nfc nfc;
+
 Surveillance surveillance(
     controleurTemperature,
     controleurBD,
@@ -38,12 +40,51 @@ Surveillance surveillance(
     delBlanche
 );
 
-
-
 bool firebaseInitialise = false;
-bool testsEffectues = false;
-
 unsigned long derniereTentative = 0;
+
+void changerEtat(Etat nouvelEtat)
+{
+    etatActuel = nouvelEtat;
+
+    boutonA.reinitialiser();
+    boutonB.reinitialiser();
+    afficheur.viderAfficheur();
+
+    switch (etatActuel)
+    {
+        case NON_ENREGISTRE:
+            servo.deverrouiller();
+            delVerte.allumer();
+            delBlanche.eteindre();
+            delJaune.eteindre();
+            matrice.eteindre();
+            afficheur.afficherTirets();
+            Serial.println("Etat : NON_ENREGISTRE");
+            break;
+
+        case OUVERT:
+            servo.deverrouiller();
+            delVerte.allumer();
+            delBlanche.eteindre();
+            delJaune.allumer();
+            matrice.eteindre();
+            Serial.println("Etat : OUVERT");
+            break;
+
+        case FERME:
+            servo.verrouiller();
+            delVerte.eteindre();
+            delBlanche.allumer();
+            delJaune.allumer();
+            matrice.afficherRouge();
+            Serial.println("Etat : FERME");
+            break;
+
+        case SAISIE_CODE:
+            break;
+    }
+}
 
 void setup()
 {
@@ -51,14 +92,20 @@ void setup()
 
     afficheur.initialiser();
     servo.initialiser();
+    boutonA.initialiser();
+    boutonB.initialiser();
     controleurTemperature.initialiser();
 
-    wifiManager.connectToWifi();
     pir.begin();
+    delVerte.begin();
     delBlanche.begin();
-}
+    delJaune.begin();
+    matrice.begin();
+    nfc.begin();
 
-bool testCoffreEffectue = false;
+    changerEtat(NON_ENREGISTRE);
+    wifiManager.connectToWifi();
+}
 
 void loop()
 {
@@ -75,48 +122,32 @@ void loop()
 
     controleurBD.estPret();
 
-    surveillance.update(FERME);
-}
+    boutonA.update();
+    boutonB.update();
+    matrice.update();
+    surveillance.update(etatActuel);
 
-/*void loop() {
-  boutonA.update();
-  boutonB.update();
+    switch (etatActuel)
+    {
+        case NON_ENREGISTRE:
+            if (coffre.coffreObtenu())
+            {
+                changerEtat(OUVERT);
+            }
+            break;
 
-  switch (etatActuel)
-  {
-  case NON_ENREGISTRE:
-    break;
-  case OUVERT:
-    break;
-  case FERME:
-    break;
-  case SAISIE_CODE:
-    break;
-  default:
-    break;
-  }
-}*/
+        case OUVERT:
+            if (boutonA.aEteAppuye())
+            {
+                changerEtat(FERME);
+                controleurBD.ecrireEvenement(FERMETURE);
+            }
+            break;
 
-void changerEtat(Etat nouvelEtat) {
-  etatPrecedent = etatActuel;
-  etatActuel = nouvelEtat;
-  tempsEntreEtat = millis();
-  boutonA.reinitialiser();
-  boutonB.reinitialiser();
-  afficheur.viderAfficheur();
+        case FERME:
+            break;
 
-  switch (etatActuel)
-  {
-  case NON_ENREGISTRE:
-
-    break;
-  case OUVERT:
-    break;
-  case FERME:
-    break;
-  case SAISIE_CODE:
-    break;
-  default:
-    break;
-  }
+        case SAISIE_CODE:
+            break;
+    }
 }

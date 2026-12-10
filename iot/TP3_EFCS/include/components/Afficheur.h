@@ -7,6 +7,7 @@ public:
     void initialiser();
     void afficherCode(const int chiffres[], int numerosConfirmes, int chiffreSelectione);
     void viderAfficheur();
+    void afficherTirets();
 private:
     TM1637Display afficheur;
 };
