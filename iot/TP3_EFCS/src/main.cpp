@@ -42,6 +42,9 @@ Surveillance surveillance(
 
 bool firebaseInitialise = false;
 unsigned long derniereTentative = 0;
+String badgeActuel = "";
+String dernierBadgeLu = "";
+bool badgeAutorise = false;
 
 void changerEtat(Etat nouvelEtat)
 {
@@ -85,6 +88,88 @@ void changerEtat(Etat nouvelEtat)
             break;
     }
 }
+
+void verifierBadge()
+{
+    // Attendre la fin des clignotements
+    if (matrice.estEnClignotement())
+    {
+        return;
+    }
+
+    // Si le badge a ete autorise
+    if (badgeAutorise)
+    {
+        badgeAutorise = false;
+
+        changerEtat(SAISIE_CODE);
+
+        return;
+    }
+
+    // Lecture du badge NFC
+    String uid = nfc.lireBadge();
+
+    if (uid == "")
+    {
+        dernierBadgeLu = "";
+        return;
+    }
+
+    // Eviter de lire plusieurs fois le meme badge
+    if (uid == dernierBadgeLu)
+    {
+        return;
+    }
+
+    dernierBadgeLu = uid;
+
+    Serial.print("Badge detecte : ");
+    Serial.println(uid);
+
+    ResultatBadge resultat = controleurBD.lireBadge(uid);
+
+    switch (resultat)
+    {
+        case INCONNU:
+
+            Serial.println("Badge inconnu");
+
+            matrice.clignoter(false, 3);
+
+            controleurBD.ecrireEvenement(BADGE_INCONNU, uid);
+
+            break;
+
+        case REFUSE:
+
+            Serial.println("Badge refuse");
+
+            matrice.clignoter(false, 3);
+
+            controleurBD.ecrireEvenement(BADGE_REFUSE, uid);
+
+            break;
+
+        case AUTORISE:
+
+            Serial.println("Badge autorise");
+
+            badgeActuel = uid;
+            badgeAutorise = true;
+
+            matrice.clignoter(true, 3);
+
+            break;
+
+        case ERREUR_LECTURE:
+
+            Serial.println("Erreur lecture du badge");
+
+            break;
+    }
+}
+
 
 void setup()
 {
@@ -145,9 +230,11 @@ void loop()
             break;
 
         case FERME:
+         verifierBadge();
             break;
 
         case SAISIE_CODE:
+        Serial.println("Etat : SAISIE_CODE");
             break;
     }
 }
