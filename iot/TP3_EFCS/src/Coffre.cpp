@@ -8,8 +8,8 @@ Coffre::Coffre()
 
 void Coffre::confirmerNumeroEntre() {
 
-    if(codeEntreComplet) return; 
-    
+    if(codeEntreComplet) return;
+
     codeEntre[position] = numeroEntre;
     if (position == 3) codeEntreComplet = true;
 
@@ -32,24 +32,18 @@ void Coffre::reinitialiser() {
     position = 0;
 }
 
-void Coffre::chercherCoffre(ControleurBD &controleurBD)
+bool Coffre::chercherCoffre(ControleurBD &controleurBD)
 {
-    Serial.println("Recherche du coffre...");
-
     ConfigurationCoffre configuration;
 
     if (!controleurBD.lireConfiguration(configuration))
     {
-        Serial.println("Echec lecture Firestore");
-        return;
+        return false;
     }
-
-    Serial.println("Configuration recue !");
 
     if (configuration.code.length() != LONGUEUR_CODE)
     {
-        Serial.println("Longueur du code invalide");
-        return;
+        return false;
     }
 
     for (int i = 0; i < LONGUEUR_CODE; i++)
@@ -58,7 +52,7 @@ void Coffre::chercherCoffre(ControleurBD &controleurBD)
             configuration.code[i] > '9')
         {
             Serial.println("Chiffre invalide");
-            return;
+            return false;
         }
     }
 
@@ -71,6 +65,8 @@ void Coffre::chercherCoffre(ControleurBD &controleurBD)
     tempMax = configuration.tempMax;
 
     coffreTrouve = true;
+
+    return true;
 }
 
 bool Coffre::codeEstComplet() {
@@ -101,8 +97,8 @@ float Coffre::getTempMax() const {
     return tempMax;
 }
 
-
-
-
-
-
+// Affichage du code en cours de saisie
+void Coffre::afficherSaisie(Afficheur &afficheur)
+{
+    afficheur.afficherCode(codeEntre, position, numeroEntre);
+}

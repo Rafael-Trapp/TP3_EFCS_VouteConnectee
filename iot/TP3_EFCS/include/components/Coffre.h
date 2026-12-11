@@ -1,20 +1,23 @@
 #pragma once
 #include <config.h>
 #include "components/ControleurBD.h"
+#include "components/Afficheur.h"
 
 class Coffre
 {
     public:
-        Coffre(); 
+        Coffre();
         bool codeValide();
-        bool codeEstComplet(); 
+        bool codeEstComplet();
         void confirmerNumeroEntre();
         void incrementerDigit();
         void reinitialiser();
-        bool coffreObtenu(); 
-        void chercherCoffre(ControleurBD &controleurBD); 
+        bool coffreObtenu();
+        bool chercherCoffre(ControleurBD &controleurBD);
         float getTempMin() const;
         float getTempMax() const;
+
+        void afficherSaisie(Afficheur &afficheur);
 
     private:
         int codePrincipal[LONGUEUR_CODE] = {0};
@@ -28,6 +31,4 @@ class Coffre
 
         float tempMin = 0.0f;
         float tempMax = 0.0f;
-
 };
-

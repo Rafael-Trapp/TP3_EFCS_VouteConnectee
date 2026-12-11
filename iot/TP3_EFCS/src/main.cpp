@@ -45,6 +45,7 @@ unsigned long derniereTentative = 0;
 String badgeActuel = "";
 String dernierBadgeLu = "";
 bool badgeAutorise = false;
+unsigned long derniereActivite = 0;
 
 void changerEtat(Etat nouvelEtat)
 {
@@ -85,8 +86,16 @@ void changerEtat(Etat nouvelEtat)
             break;
 
         case SAISIE_CODE:
-            break;
-    }
+
+        coffre.reinitialiser();
+        coffre.afficherSaisie(afficheur);
+
+        derniereActivite = millis();
+
+        Serial.println("Etat : SAISIE_CODE");
+
+        break;
+        }
 }
 
 void verifierBadge()
@@ -99,13 +108,22 @@ void verifierBadge()
 
     // Si le badge a ete autorise
     if (badgeAutorise)
+{
+    badgeAutorise = false;
+
+    if (coffre.chercherCoffre(controleurBD))
     {
-        badgeAutorise = false;
-
         changerEtat(SAISIE_CODE);
-
-        return;
     }
+    else
+    {
+        Serial.println("Erreur recuperation du code");
+        badgeActuel = "";
+        matrice.afficherRouge();
+    }
+
+    return;
+}
 
     // Lecture du badge NFC
     String uid = nfc.lireBadge();
@@ -170,6 +188,70 @@ void verifierBadge()
     }
 }
 
+void gererSaisieCode()
+{
+    // Abandon apres 5 secondes d'inactivite
+    if (millis() - derniereActivite >= 5000)
+    {
+        Serial.println("Saisie abandonnee");
+
+        coffre.reinitialiser();
+        badgeActuel = "";
+
+        changerEtat(FERME);
+
+        return;
+    }
+
+    // Bouton A : incrementer le chiffre
+    if (boutonA.aEteAppuye())
+    {
+        coffre.incrementerDigit();
+        coffre.afficherSaisie(afficheur);
+
+        derniereActivite = millis();
+    }
+
+    // Bouton B : confirmer le chiffre
+    if (boutonB.aEteAppuye())
+    {
+        coffre.confirmerNumeroEntre();
+
+        derniereActivite = millis();
+
+        if (coffre.codeEstComplet())
+        {
+            if (coffre.codeValide())
+            {
+                Serial.println("Code correct");
+
+                changerEtat(OUVERT);
+
+                controleurBD.ecrireEvenement(
+                    OUVERTURE, badgeActuel
+                );
+            }
+            else
+            {
+                Serial.println("Code errone");
+
+                changerEtat(FERME);
+                matrice.clignoter(false, 3);
+
+                controleurBD.ecrireEvenement(
+                    CODE_ERRONE, badgeActuel
+                );
+            }
+
+            coffre.reinitialiser();
+            badgeActuel = "";
+        }
+        else
+        {
+            coffre.afficherSaisie(afficheur);
+        }
+    }
+}
 
 void setup()
 {
@@ -234,7 +316,9 @@ void loop()
             break;
 
         case SAISIE_CODE:
-        Serial.println("Etat : SAISIE_CODE");
-            break;
+
+        gererSaisieCode();
+
+        break;
     }
 }
