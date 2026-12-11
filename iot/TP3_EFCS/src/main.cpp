@@ -47,6 +47,10 @@ String dernierBadgeLu = "";
 bool badgeAutorise = false;
 unsigned long derniereActivite = 0;
 
+bool evenementEnAttente = false;
+Evenement evenementServo = FERMETURE;
+String badgeEvenement = "";
+
 void changerEtat(Etat nouvelEtat)
 {
     etatActuel = nouvelEtat;
@@ -64,7 +68,6 @@ void changerEtat(Etat nouvelEtat)
             delJaune.eteindre();
             matrice.eteindre();
             afficheur.afficherTirets();
-            Serial.println("Etat : NON_ENREGISTRE");
             break;
 
         case OUVERT:
@@ -73,7 +76,6 @@ void changerEtat(Etat nouvelEtat)
             delBlanche.eteindre();
             delJaune.allumer();
             matrice.eteindre();
-            Serial.println("Etat : OUVERT");
             break;
 
         case FERME:
@@ -82,20 +84,18 @@ void changerEtat(Etat nouvelEtat)
             delBlanche.allumer();
             delJaune.allumer();
             matrice.afficherRouge();
-            Serial.println("Etat : FERME");
             break;
 
         case SAISIE_CODE:
 
-        coffre.reinitialiser();
-        coffre.afficherSaisie(afficheur);
+    coffre.reinitialiser();
+    coffre.afficherSaisie(afficheur);
 
-        derniereActivite = millis();
+    derniereActivite = millis();
 
-        Serial.println("Etat : SAISIE_CODE");
 
-        break;
-        }
+    break;
+    }
 }
 
 void verifierBadge()
@@ -127,7 +127,11 @@ void verifierBadge()
 
     // Lecture du badge NFC
     String uid = nfc.lireBadge();
-
+if (uid != "")
+{
+    Serial.print("NFC detecte : ");
+    Serial.println(uid);
+}
     if (uid == "")
     {
         dernierBadgeLu = "";
@@ -141,17 +145,15 @@ void verifierBadge()
     }
 
     dernierBadgeLu = uid;
-
-    Serial.print("Badge detecte : ");
     Serial.println(uid);
 
     ResultatBadge resultat = controleurBD.lireBadge(uid);
 
+    Serial.println(resultat);
     switch (resultat)
     {
         case INCONNU:
 
-            Serial.println("Badge inconnu");
 
             matrice.clignoter(false, 3);
 
@@ -161,7 +163,6 @@ void verifierBadge()
 
         case REFUSE:
 
-            Serial.println("Badge refuse");
 
             matrice.clignoter(false, 3);
 
@@ -171,7 +172,6 @@ void verifierBadge()
 
         case AUTORISE:
 
-            Serial.println("Badge autorise");
 
             badgeActuel = uid;
             badgeAutorise = true;
@@ -181,66 +181,48 @@ void verifierBadge()
             break;
 
         case ERREUR_LECTURE:
-
-            Serial.println("Erreur lecture du badge");
-
+            Serial.println("Erreur lecture badge");
             break;
     }
 }
 
+
 void gererSaisieCode()
 {
-    // Abandon apres 5 secondes d'inactivite
     if (millis() - derniereActivite >= 5000)
     {
-        Serial.println("Saisie abandonnee");
-
         coffre.reinitialiser();
         badgeActuel = "";
-
         changerEtat(FERME);
-
         return;
     }
 
-    // Bouton A : incrementer le chiffre
     if (boutonA.aEteAppuye())
     {
         coffre.incrementerDigit();
         coffre.afficherSaisie(afficheur);
-
         derniereActivite = millis();
     }
 
-    // Bouton B : confirmer le chiffre
     if (boutonB.aEteAppuye())
     {
         coffre.confirmerNumeroEntre();
-
         derniereActivite = millis();
 
         if (coffre.codeEstComplet())
         {
             if (coffre.codeValide())
             {
-                Serial.println("Code correct");
-
                 changerEtat(OUVERT);
-
-                controleurBD.ecrireEvenement(
-                    OUVERTURE, badgeActuel
-                );
+                evenementServo = OUVERTURE;
+                badgeEvenement = badgeActuel;
+                evenementEnAttente = true;
             }
             else
             {
-                Serial.println("Code errone");
-
                 changerEtat(FERME);
                 matrice.clignoter(false, 3);
-
-                controleurBD.ecrireEvenement(
-                    CODE_ERRONE, badgeActuel
-                );
+                controleurBD.ecrireEvenement(CODE_ERRONE, badgeActuel);
             }
 
             coffre.reinitialiser();
@@ -276,6 +258,25 @@ void setup()
 
 void loop()
 {
+    servo.update();
+
+    // Ne pas lancer de requete bloquante pendant la rotation.
+    if (servo.estEnRotation())
+    {
+        return;
+    }
+
+    // Enregistrer l'ouverture ou la fermeture apres l'arret du servo.
+    if (evenementEnAttente)
+    {
+        if (!controleurBD.ecrireEvenement(evenementServo, badgeEvenement))
+        {
+            Serial.println("Erreur enregistrement evenement servo");
+        }
+        evenementEnAttente = false;
+        badgeEvenement = "";
+    }
+
     wifiManager.update();
 
     if (!firebaseInitialise && wifiManager.isConnected())
@@ -307,7 +308,9 @@ void loop()
             if (boutonA.aEteAppuye())
             {
                 changerEtat(FERME);
-                controleurBD.ecrireEvenement(FERMETURE);
+                evenementServo = FERMETURE;
+                badgeEvenement = "";
+                evenementEnAttente = true;
             }
             break;
 
@@ -316,9 +319,7 @@ void loop()
             break;
 
         case SAISIE_CODE:
-
-        gererSaisieCode();
-
-        break;
+            gererSaisieCode();
+            break;
     }
 }

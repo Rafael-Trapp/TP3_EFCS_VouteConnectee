@@ -46,9 +46,6 @@ void Surveillance::surveillerTemperature()
 
     float temp = temperature.getTemperature();
 
-    Serial.print("Temperature : ");
-    Serial.println(temp);
-
     if (coffre.coffreObtenu() && controleurBD.estPret())
     {
         controleurBD.ecrireTemperature(temp);
@@ -81,7 +78,6 @@ void Surveillance::surveillerMouvement(Etat etatActuel)
     if (mouvement && !mouvementPrecedent &&
         !clignotementMouvement)
     {
-        Serial.println("Mouvement detecte !");
 
         clignotementMouvement = true;
         nombreClignotements = 0;
@@ -121,7 +117,6 @@ void Surveillance::surveillerMouvement(Etat etatActuel)
                 clignotementMouvement = false;
                 delBlanche.allumer();
 
-                Serial.println("Fin alerte mouvement");
             }
         }
     }
@@ -136,8 +131,6 @@ void Surveillance::surveillerAlerteTemperature(float temp)
         {
             alerteTemperature = true;
 
-            Serial.println("Alerte temperature !");
-
             if (!controleurBD.ecrireEvenement(TEMP_ALERTE))
             {
                 Serial.println("Erreur enregistrement TEMP_ALERTE");
@@ -149,8 +142,6 @@ void Surveillance::surveillerAlerteTemperature(float temp)
         if (alerteTemperature)
         {
             alerteTemperature = false;
-
-            Serial.println("Temperature redevenue normale");
         }
     }
 }
