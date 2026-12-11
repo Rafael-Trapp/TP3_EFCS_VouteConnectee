@@ -7,6 +7,7 @@ import { AvatarContexteProvider } from "../../contextes/contexteAvatar";
 import { BadgeContexteProvider } from "../../contextes/contexteBadge";
 import { JournalContexteProvider } from "../../contextes/contexteJournal";
 import { useAuth } from "../../hooks/useAuth";
+import { CoffreContexteProvider } from "../../contextes/contexteCoffre";
 
 function MainLayout() {
   const {estAuthentifie} = useAuth();
@@ -43,17 +44,19 @@ function MainLayout() {
 } 
 
 export default function RootLayout() {
-  return (
-    <ActionSheetProvider>
-      <AuthContexteProvider>
-        <AvatarContexteProvider>
-          <BadgeContexteProvider>
-            <JournalContexteProvider>
-            <MainLayout/>
-            </JournalContexteProvider>
-          </BadgeContexteProvider>
-        </AvatarContexteProvider>
-      </AuthContexteProvider>
-    </ActionSheetProvider>
-  );
+    return (
+        <ActionSheetProvider>
+            <AuthContexteProvider>
+                <AvatarContexteProvider>
+                    <CoffreContexteProvider>
+                        <BadgeContexteProvider>
+                            <JournalContexteProvider>
+                                <MainLayout />
+                            </JournalContexteProvider>
+                        </BadgeContexteProvider>
+                    </CoffreContexteProvider>
+                </AvatarContexteProvider>
+            </AuthContexteProvider>
+        </ActionSheetProvider>
+    );
 }

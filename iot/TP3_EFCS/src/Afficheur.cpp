@@ -25,3 +25,10 @@ void Afficheur::afficherCode(const int chiffres[], int numerosConfirmes, int chi
 void Afficheur::viderAfficheur() {
     afficheur.clear();
 }
+
+void Afficheur::afficherTirets()
+{
+    uint8_t tirets[] = {0x40, 0x40, 0x40, 0x40};
+
+    afficheur.setSegments(tirets);
+}
