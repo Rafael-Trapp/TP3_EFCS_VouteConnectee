@@ -1,4 +1,3 @@
-import { Timestamp } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
 import CarteEvenement from "../../../composants/CarteEvenement";
@@ -7,18 +6,7 @@ import EnTete from "../../../composants/EnTete";
 import { useBadges } from "../../../hooks/useBadges";
 import { useJournal } from "../../../hooks/useJournal";
 import { CategorieFiltre } from "../../../types/journal";
-
-//Fonction crée par IA afin de formater la date de type TimeStamp vers string
-//prompt: Aide moi à construire une fonction pour formater mon type TimeStamp vers string
-function formaterDate  (date: Timestamp) : string {
-  const d = date.toDate();
-  const jj = String(d.getDate()).padStart(2, "0");
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const aaaa = d.getFullYear();
-  const hh = String(d.getHours()).padStart(2, "0");
-  const min = String(d.getMinutes()).padStart(2, "0");
-  return `${jj}/${mm}/${aaaa} ${hh}:${min}`;
-}
+import formaterDate from "../../../utils/conversionDate";
 
 export default function Journal() {
 

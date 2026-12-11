@@ -1,8 +1,10 @@
+
 export interface Badge {
     uid: string;
     nom: string;
     coffres: string[];
     actif: boolean;
+    derniereTentative?: string;
 }
 
 export interface BadgeContexteType {

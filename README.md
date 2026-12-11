@@ -13,5 +13,52 @@ Simulation d'un système d'un coffre-fort connecté, piloté par un ESP32, et un
 
 # IOT
 
-# Mobile
+Liste des broches:
 
+- BOUTON_A 32
+- BOUTON_B 33
+
+Afficheur TM1637
+- CLK 18
+- DIO 19
+
+Matrice 8x8
+- PIN_MATRICE 13
+
+Servomoteur
+- PIN_SERVO 25
+
+Lecteur NFC
+- NFC_SDA 21
+- NFC_SCL 22
+
+DELs
+- DEL_VERTE 26
+- DEL_BLANCHE 27
+- DEL_JAUNE 23
+
+Capteurs
+- PIN_DHT 4
+- TYPE_DHT DHT22
+- PIN_PIR 34
+
+Detecteur de mouvement
+- PIN_PIR 34
+
+comment remplir secrets.h :
+
+- Regarder fichier secrets.exemple.h
+
+# Mobile
+- expo version SDK: 58
+
+librairies:
+- expo Checkbox
+- expo-image-picker @expo/react-native-action-sheet
+- firebase@latest
+- @expo/vector-icons 
+- @react-native-async-storage/async-storage
+
+comment remplir .env :
+
+- regarder fichier .env.exemple
