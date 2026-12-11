@@ -293,7 +293,6 @@ bool ControleurBD::ecrireEvenement(
         contenu.raw(),
         ""))
     {
-        Serial.println("Evenement enregistre");
         return true;
     }
 
@@ -332,12 +331,10 @@ bool ControleurBD::ecrireTemperature(float temperature)
         contenu.raw(),
         ""))
     {
-        Serial.println("Temperature enregistree");
         return true;
     }
 
     Serial.println(fbdo.errorReason());
-
     return false;
 }
 
