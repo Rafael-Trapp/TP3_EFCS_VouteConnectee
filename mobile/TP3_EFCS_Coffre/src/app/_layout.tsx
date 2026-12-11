@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { AuthContexteProvider } from "../../contextes/contexteAuthentification";
 import { AvatarContexteProvider } from "../../contextes/contexteAvatar";
+import { BadgeContexteProvider } from "../../contextes/contexteBadge";
+import { JournalContexteProvider } from "../../contextes/contexteJournal";
 import { useAuth } from "../../hooks/useAuth";
 
 function MainLayout() {
@@ -11,16 +13,16 @@ function MainLayout() {
   const segments = useSegments();
 
   useEffect(() => {
-
     if (estAuthentifie === undefined) return;
 
     const dansGroupAuth = segments[0] === "(auth)";
 
     if (!estAuthentifie && dansGroupAuth) {
       router.replace("/");
+    } else if (estAuthentifie && !dansGroupAuth) {
+      router.replace("/badges");
     }
-
-  }, [estAuthentifie]);
+  }, [estAuthentifie, segments]);
 
   if (estAuthentifie === undefined) {
     return (
@@ -45,7 +47,11 @@ export default function RootLayout() {
     <ActionSheetProvider>
       <AuthContexteProvider>
         <AvatarContexteProvider>
-          <MainLayout/>
+          <BadgeContexteProvider>
+            <JournalContexteProvider>
+            <MainLayout/>
+            </JournalContexteProvider>
+          </BadgeContexteProvider>
         </AvatarContexteProvider>
       </AuthContexteProvider>
     </ActionSheetProvider>
