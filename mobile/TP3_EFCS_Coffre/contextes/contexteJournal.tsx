@@ -2,12 +2,11 @@ import { collection, getDocs, orderBy, query } from "firebase/firestore";
 import { createContext, useState } from "react";
 import { db } from "../firebaseConfig";
 import { Evenement } from "../types/evenement";
-import { ContexteJournalType } from "../types/journal";
+import { CategorieFiltre, ContexteJournalType } from "../types/journal";
 
 export const JournalContexte = createContext<ContexteJournalType | null>(null);
 
 function renomerEvenement(type: string) : string{
-    //switch case avec les types possibles d'evenement
     switch (type) {
         case "OUVERTURE":       return "Ouverture";
         case "FERMETURE":       return "Fermeture";
@@ -22,7 +21,6 @@ function renomerEvenement(type: string) : string{
 }
 
 function assignerCouleur(type: string) : string {
-    //switch case avec les types possibles d'evenement
     switch (type) {
         case "OUVERTURE":       return "#32db2a";
         case "FERMETURE":       return "#464646";
@@ -43,13 +41,14 @@ export const JournalContexteProvider = ({
 }) => {
 
     const [evenements, setEvenements] = useState<Evenement[]>([]);
+    const [evenementsFiltres, setEvenementsFiltres] = useState<Evenement[]>([]);
 
     //inspiré de la méthode chargerBadges dans le contexte des badges
     const chargerEvenements = async () => {
         try {
             const q = query(collection(db, "evenements"), orderBy("horodatage", "desc"));
             const querySnapshot = await getDocs(q);
-            const listeEvenement: Evenement[] = []
+            const listeEvenement: Evenement[] = [];
 
             querySnapshot.docs.forEach((docSnap) => {
                 //utilisation IA afin de acquérir les valeurs retournés par la requete
@@ -66,23 +65,22 @@ export const JournalContexteProvider = ({
                 listeEvenement.push(evenement);
             })
             setEvenements(listeEvenement);
-            return {succes: true}
+            setEvenementsFiltres(listeEvenement);
+            return {succes: true};
         } catch (error) {
             return {succes: false, message: 'Erreur lors du chargement des evenements' };
         }
     }
 
-    const filtrerParCoffre = () => {
-
+    const filtrer = (categorie: CategorieFiltre, texte: string) => {
+        const recherche = texte.toLowerCase();
+        setEvenementsFiltres(
+            evenements.filter((evenement) => evenement[categorie].toLowerCase().includes(recherche))
+        );
     }
-
-    const filtrerParType = () => {
-
-    }
-
 
     return (
-        <JournalContexte.Provider value={{evenements, chargerEvenements, filtrerParCoffre, filtrerParType}}>
+        <JournalContexte.Provider value={{evenements, evenementsFiltres, chargerEvenements, filtrer}}>
             {children}
         </JournalContexte.Provider>
     )
