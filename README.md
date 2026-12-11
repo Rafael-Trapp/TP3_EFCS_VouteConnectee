@@ -13,5 +13,24 @@ Simulation d'un système d'un coffre-fort connecté, piloté par un ESP32, et un
 
 # IOT
 
-# Mobile
+Liste des broches:
 
+- à remplir...
+
+comment remplir secrets.h :
+
+- Regarder fichier secrets.exemple.h
+
+# Mobile
+- expo version SDK: 58
+
+librairies:
+- expo Checkbox
+- expo-image-picker @expo/react-native-action-sheet
+- firebase@latest
+- @expo/vector-icons 
+- @react-native-async-storage/async-storage
+
+comment remplir .env :
+
+- regarder fichier .env.exemple

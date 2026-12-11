@@ -1,9 +1,9 @@
-import { collection, deleteDoc, doc, getDocs, query, setDoc, updateDoc, where } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDocs, orderBy, query, setDoc, Timestamp, updateDoc, where } from "firebase/firestore";
 import { createContext, useState } from "react";
 import { db } from "../firebaseConfig";
 import { Badge, BadgeContexteType } from "../types/badge";
 import { memesCoffres } from "../utils/badge";
-
+import formaterDate from "../utils/conversionDate";
 
 export const BadgeContexte = createContext<BadgeContexteType | null>(null);
 
@@ -34,18 +34,20 @@ export const BadgeContexteProvider = ({
         //prompt: J'ai un bug où certains badges re apparaissent dans la mauvaise section (section des bages non identifié)
         //lorsque je reload l'app
         try {
-            const q = query(collection(db, "evenements"), where("type", "==", "BADGE_INCONNU"));
+            const q = query(collection(db, "evenements"), where("type", "==", "BADGE_INCONNU"), orderBy("horodatage", "desc"));
             const querySnapshot = await getDocs(q);
             const uidsConnus = new Set(badgesConnusTrouves.map((b) => b.uid));
             const uidsVus = new Set<string>();
             const badgesInconnusTrouves: Badge[] = [];
 
             querySnapshot.docs.forEach((docSnap) => {
-                const uid = docSnap.data().badge as string | undefined;
+                const data = docSnap.data();
+                const uid = data.badge as string | undefined;
+                const horodatage = data.horodatage as Timestamp;
                 // ignore les événements sans badge, les badges déjà assignés et les doublons
                 if (!uid || uidsConnus.has(uid) || uidsVus.has(uid)) return;
                 uidsVus.add(uid);
-                badgesInconnusTrouves.push({ uid, nom: "", coffres: [], actif: false });
+                badgesInconnusTrouves.push({ uid, nom: "", coffres: [], actif: false, derniereTentative: formaterDate(horodatage) });
             });
 
             setBadgesInconnus(badgesInconnusTrouves);

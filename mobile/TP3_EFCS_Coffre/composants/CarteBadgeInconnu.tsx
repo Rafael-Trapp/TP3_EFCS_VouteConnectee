@@ -3,14 +3,16 @@ import CustomBouton from "./CustomBoutom";
 
 type CarteBadgeInconnuProps = {
   uid: string;
+  derniereTentative?: string;
   surAssigner: () => void;
 };
 
-export default function CarteBadgeInconnu({ uid, surAssigner }: CarteBadgeInconnuProps) {
+export default function CarteBadgeInconnu({ uid, derniereTentative, surAssigner }: CarteBadgeInconnuProps) {
   return (
     <View style={styles.contour}>
       <Text>Badge non identifié</Text>
       <Text>UID : {uid}</Text>
+      {derniereTentative && <Text>Dernière tentative : {derniereTentative}</Text>}
       <View style={styles.boutons}>
         <CustomBouton titre="Assigner" onPressAction={surAssigner} />
       </View>
