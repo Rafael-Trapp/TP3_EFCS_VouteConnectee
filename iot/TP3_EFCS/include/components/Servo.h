@@ -6,7 +6,16 @@ public:
     ServoMoteur();
     void initialiser();
     void deverrouiller();
-    void verrouiller();  
+    void verrouiller();
+    void update();
+    bool estEnRotation() const;
+
 private:
     Servo servo;
+
+    bool enRotation = false;
+    bool estVerrouille = false;
+    bool positionInitialisee = false;
+
+    unsigned long debutRotation = 0;
 };
