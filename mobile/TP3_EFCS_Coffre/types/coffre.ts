@@ -11,7 +11,5 @@ export interface Coffre {
 
 export interface CoffreContexteType {
     coffres: Coffre[];
-    creerCoffre: () => Promise<any>;
     chargerCoffres: () => Promise<any>;
-    modifierCoffre: () => Promise<any>;
 }
