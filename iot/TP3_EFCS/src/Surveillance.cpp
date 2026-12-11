@@ -19,7 +19,7 @@ void Surveillance::update(Etat etatActuel)
 {
     surveillerMouvement(etatActuel);
 
-    if (millis() - derniereVerification >= 10000)
+    if (millis() - derniereVerification >= 60000)
     {
         derniereVerification = millis();
 
