@@ -49,6 +49,14 @@ comment remplir secrets.h :
 
 - Regarder fichier secrets.exemple.h
 
+comment lancer l'app:
+
+1- Ouvrir le dossier où est situé le programme dans VS Code (en ayant à la racine le dossier .pio)
+
+2- D'abord faire Build (en haut à droite de l'écran avec des options) afin de s'assurer que le programme compile
+
+3- Ensuite faire Upload (en haut à droite de l'écran avec des options) afin de compiler le programme et le commencer
+
 # Mobile
 - expo version SDK: 58
 
@@ -62,3 +70,11 @@ librairies:
 comment remplir .env :
 
 - regarder fichier .env.exemple
+
+comment lancer l'app:
+
+1- Avoir l'application Expo Go d'installé sur le téléphone (version SDK 58) ou lancer un emulateur comme Android Studio
+
+2- sur le terminal ustilser la commande npx expo start afin de lancer l'application
+
+3- Avec expo go scannez le QR code apparu, avec un emulateur suivre les instructions affichés sur le terminal 
