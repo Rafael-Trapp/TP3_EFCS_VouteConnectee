@@ -37,7 +37,6 @@ const styles = StyleSheet.create({
     borderColor: "#000000",
     borderWidth: 1,
     padding: 15,
-    width: "70%",
   },
   informations: {
     flexDirection: "row",
@@ -61,7 +60,7 @@ const styles = StyleSheet.create({
   },
   boutons: {
     flexDirection: "row",
-    justifyContent: "flex-end",
+    justifyContent: "center",
     marginTop: 8,
   },
 });

@@ -37,6 +37,8 @@ export default function Badges() {
     setBadgeEnEdition(null);
   };
 
+  //Aidé par IA pour gérer l'alerte de suppression de badge (Supression en 2 étapes = plus sécuritaire)
+  //Prompt: Aide moi à configurer l'arte afin de pouvoir supprimer les badges dans celle-ci
   const onSupprimer = (badge: Badge) => {
     Alert.alert(
       "Supprimer le badge",
@@ -56,7 +58,7 @@ export default function Badges() {
   };
 
   const onglets: { valeur: Section; titre: string }[] = [
-    { valeur: "connus", titre: `Badges connus (${badgesConnus.length})` },
+    { valeur: "connus", titre: `Badges assignés (${badgesConnus.length})` },
     { valeur: "inconnus", titre: `Badges inconnus (${badgesInconnus.length})` },
   ];
 
@@ -148,7 +150,7 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   contenuListe: {
-    alignItems: "center",
+    paddingHorizontal: 40,
     gap: 10,
   },
 });

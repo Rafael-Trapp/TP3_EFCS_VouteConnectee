@@ -55,17 +55,17 @@ export default function ModalModifierBadge({
           <FlatList
             data={coffresDisponibles}
             keyExtractor={(coffre) => coffre.uid}
-            numColumns={3}
+            numColumns={2}
             style={styles.liste}
             renderItem={({item}) =>
-                <View style={styles.coffre}>
-                    {/* https://docs.expo.dev/versions/latest/sdk/checkbox/ */}
-                    <Checkbox
-                        value={coffres.includes(item.uid)}
-                        onValueChange={() => toggleCoffre(item.uid)}
-                    />
-                    <Text style={styles.nomCoffre}>{item.nom}</Text>
-                </View>
+              <View style={styles.coffre}>
+                  {/* https://docs.expo.dev/versions/latest/sdk/checkbox/ */}
+                  <Checkbox
+                      value={coffres.includes(item.uid)}
+                      onValueChange={() => toggleCoffre(item.uid)}
+                  />
+                  <Text style={styles.nomCoffre}>{item.nom}</Text>
+              </View>
             }
           />
 

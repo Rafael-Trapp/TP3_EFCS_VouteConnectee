@@ -13,7 +13,7 @@ export default function CarteEvenement({type, nomCoffre, date, couleur, badge} :
         <View style={[styles.contenant, {borderColor: `${couleur}`}]}>
             <Text style={styles.type}> {type} </Text>
             <Text> Coffre: {nomCoffre} </Text>
-            <Text> Badge à: {badge ? badge : "pas encore assigné (uid)"} </Text>
+            {badge && <Text> Badge à: {badge} </Text>}
             <Text> Date: {date} </Text>
         </View>
     );
@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     borderWidth: 3,
     padding: 15,
-    width: "70%",
+    width: "100%",
     fontWeight: "bold"
   },
   type: {

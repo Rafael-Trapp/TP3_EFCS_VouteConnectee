@@ -4,6 +4,7 @@ import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
 import CarteEvenement from "../../../composants/CarteEvenement";
 import CustomBouton from "../../../composants/CustomBoutom";
 import EnTete from "../../../composants/EnTete";
+import { useBadges } from "../../../hooks/useBadges";
 import { useJournal } from "../../../hooks/useJournal";
 import { CategorieFiltre } from "../../../types/journal";
 
@@ -22,6 +23,7 @@ function formaterDate  (date: Timestamp) : string {
 export default function Journal() {
 
   const {evenementsFiltres, chargerEvenements, filtrer} = useJournal();
+  const {badgesConnus, chargerBadges} = useBadges();
   const [categorie, setCategorie] = useState<CategorieFiltre>("coffre");
   const [texte, setTexte] = useState("");
 
@@ -35,8 +37,15 @@ export default function Journal() {
     filtrer(nouvelleCategorie, texte);
   };
 
+  const trouverNomBadge = (uid?: string) => {
+    if (!uid) return undefined;
+    const badge = badgesConnus.find((b) => b.uid === uid);
+    return badge?.nom ? badge.nom : uid;
+  };
+
   useEffect(() => {
     chargerEvenements();
+    chargerBadges();
   }, [])
     
   return (
@@ -73,16 +82,14 @@ export default function Journal() {
             Aucun évenement détecté.
           </Text>
         }
-        renderItem={({item}) => 
-          <View>
-            <CarteEvenement
-              type={item.type}
-              nomCoffre={item.coffre}
-              date={formaterDate(item.horodatage)}
-              couleur={item.couleur}
-              badge={item.badge}
-            />
-          </View>
+        renderItem={({item}) =>   
+          <CarteEvenement
+            type={item.type}
+            nomCoffre={item.coffre}
+            date={formaterDate(item.horodatage)}
+            couleur={item.couleur}
+            badge={trouverNomBadge(item.badge)}
+          />
         }
       />
     </View>
@@ -111,6 +118,6 @@ const styles = StyleSheet.create({
   },
   contenuListe: {
     alignItems: "center",
-    gap: 10,
+    gap: 20,
   },
 });

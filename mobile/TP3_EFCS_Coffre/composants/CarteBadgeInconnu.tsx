@@ -24,11 +24,10 @@ const styles = StyleSheet.create({
     borderColor: "#000000",
     borderWidth: 1,
     padding: 15,
-    width: "70%",
   },
   boutons: {
     flexDirection: "row",
-    justifyContent: "flex-end",
+    justifyContent: "center",
     marginTop: 8,
   },
 });

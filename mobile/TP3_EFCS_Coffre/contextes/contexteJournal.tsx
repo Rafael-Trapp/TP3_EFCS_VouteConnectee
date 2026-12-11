@@ -1,4 +1,4 @@
-import { collection, getDocs, orderBy, query } from "firebase/firestore";
+import { collection, getDocs, limit, orderBy, query } from "firebase/firestore";
 import { createContext, useState } from "react";
 import { db } from "../firebaseConfig";
 import { Evenement } from "../types/evenement";
@@ -42,16 +42,17 @@ export const JournalContexteProvider = ({
 
     const [evenements, setEvenements] = useState<Evenement[]>([]);
     const [evenementsFiltres, setEvenementsFiltres] = useState<Evenement[]>([]);
+    const LIMITES_EVENEMENT_CHARGES = 50;
 
     //inspiré de la méthode chargerBadges dans le contexte des badges
     const chargerEvenements = async () => {
         try {
-            const q = query(collection(db, "evenements"), orderBy("horodatage", "desc"));
+            const q = query(collection(db, "evenements"), orderBy("horodatage", "desc"), limit(LIMITES_EVENEMENT_CHARGES));
             const querySnapshot = await getDocs(q);
             const listeEvenement: Evenement[] = [];
 
             querySnapshot.docs.forEach((docSnap) => {
-                //utilisation IA afin de acquérir les valeurs retournés par la requete
+                //utilisation IA afin de acquérir les valeurs retournés par la requete (je melangeais docSnap avec data())
                 //prompt: Quand je fais docSnap.type par exemple ça me retourne une erreur et ce pour tous les champs. Pourquoi?
                 const data = docSnap.data();
                 const evenement : Evenement ={
