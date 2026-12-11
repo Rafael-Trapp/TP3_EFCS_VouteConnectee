@@ -13,16 +13,16 @@ function MainLayout() {
   const segments = useSegments();
 
   useEffect(() => {
-
     if (estAuthentifie === undefined) return;
 
     const dansGroupAuth = segments[0] === "(auth)";
 
     if (!estAuthentifie && dansGroupAuth) {
       router.replace("/");
+    } else if (estAuthentifie && !dansGroupAuth) {
+      router.replace("/badges");
     }
-
-  }, [estAuthentifie]);
+  }, [estAuthentifie, segments]);
 
   if (estAuthentifie === undefined) {
     return (
