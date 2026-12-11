@@ -1,19 +1,57 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Timestamp } from "firebase/firestore";
+import { useEffect } from "react";
+import { FlatList, StyleSheet, Text, View } from "react-native";
+import CarteEvenement from "../../../composants/CarteEvenement";
 import EnTete from "../../../composants/EnTete";
+import { useJournal } from "../../../hooks/useJournal";
+
+//Fonction crée par IA afin de formater la date de type TimeStamp vers string
+//prompt: Aide moi à construire une fonction pour formater mon type TimeStamp vers string
+function formaterDate  (date: Timestamp) : string {
+  const d = date.toDate();
+  const jj = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const aaaa = d.getFullYear();
+  const hh = String(d.getHours()).padStart(2, "0");
+  const min = String(d.getMinutes()).padStart(2, "0");
+  return `${jj}/${mm}/${aaaa} ${hh}:${min}`;
+}
 
 export default function Journal() {
+  const {evenements, chargerEvenements} = useJournal();
+
+
+  useEffect(() => {
+    chargerEvenements();
+  }, [])
     
-    return (
-        <View style={styles.container}>
-          <EnTete titre="Journal"/>
-          <View style={[styles.contenant, {borderColor: "#000000"}]}>
-            <Text style={styles.type}> Badge Refuse</Text>
-            <Text> Coffre: coffre-01</Text>
-            <Text> Badge à: {"pas encore assigné (uid)"} </Text>
-            <Text> Date: 15/09/2026 à 13h17</Text>
-          </View>
-        </View>
-    );
+  return (
+      <View style={styles.container}>
+        <EnTete titre="Journal"/>
+        <FlatList
+          data={evenements}
+          keyExtractor={(evenement) => evenement.id}
+          style={styles.liste}
+          contentContainerStyle={styles.contenuListe}
+          ListEmptyComponent={
+            <Text>
+              Aucun évenement détecté.
+            </Text>
+          }
+          renderItem={({item}) => 
+            <View>
+              <CarteEvenement
+                type={item.type}
+                nomCoffre={item.coffre}
+                date={formaterDate(item.horodatage)}
+                couleur={item.couleur}
+                badge={item.badge}
+              />
+            </View>
+          }
+        />
+      </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -21,16 +59,11 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
   },
-  contenant: {
-    borderRadius: 15,
-    borderWidth: 3,
-    padding: 15,
-    width: "70%",
-    fontWeight: "bold"
+   liste: {
+    width: "100%",
   },
-  type: {
-    flex: 1,
-    alignSelf: "center",
-    marginBottom: 8
+  contenuListe: {
+    alignItems: "center",
+    gap: 10,
   },
 });

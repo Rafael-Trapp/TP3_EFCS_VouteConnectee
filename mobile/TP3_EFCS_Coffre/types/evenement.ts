@@ -1,9 +1,10 @@
 import { Timestamp } from "firebase/firestore";
 
 export interface Evenement {
+    id: string;
     type: string;
     coffre: string;
     horodatage: Timestamp;
-    badgeUid? : string;
-    color: string;
+    badge? : string;
+    couleur: string;
 }
